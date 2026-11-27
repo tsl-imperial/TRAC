@@ -1,0 +1,14 @@
+model_name: mtrajrec_native
+stage: baseline
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+- ade_xy
+inputs:
+  use_context: true
+  use_lanelet_metadata: true
+split: val
+checkpoint_path: artifacts/train/mtrajrec_native_satbudget/seed_0/checkpoint.pt
+splits_dir: artifacts/splits

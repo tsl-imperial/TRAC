@@ -1,0 +1,46 @@
+# Saturation budgets, LOCKED 2026-06-09 from the H128 resweep
+# (artifacts/calibration/capacity_sweep.json, seeds 0 and 1).
+# PRIMARY, each method at its OWN in-regime saturation budget (output b).
+# SENSITIVITY ONLY, common budget B as a single value (output c).
+#
+# RECONCILIATION. _model_name_to_budget_key (src/trac/models/capacity.py)
+# maps BOTH the _strict and _native variants onto one family key, so a family has a
+# single budget. The resweep gave the two variants different knees, so each family
+# uses the LARGER variant knee, which keeps neither variant starved while leaving the
+# smaller-knee variant inside its flat region.
+#
+# CAVEATS (carry into App. C before any of these numbers ship):
+#  1. module1_proxy (cascade) and transformer_interp never plateaued, so their knee is
+#     the H128 / H96 grid ceiling locked by the agreed final-top-budget rule, not a true
+#     saturation point.
+#  2. mtrajrec_native is seed-noise-dominated (per-seed ADE spread about 1.2), so its
+#     knee rests on one favourable seed.
+#  3. Upper-tier points trained at batch_size 32 while lower-tier points trained at 128
+#     or 64 (the bs32 sweep_defaults), so every curve has a batch seam, a documented
+#     confound on the knee.
+#  4. The module2 m2_hidden_dim lock rests on a two-point curve (GNN widths 24 and 32
+#     only), because the 48 and 64 points OOM'd on the contended second GPU and were
+#     dropped from the knee. The curve is flat across 24 and 32 (val ADE about 2.57 for
+#     both seeds), so the knee sits at the smallest width 24. Refilling 48 and 64 would
+#     not move it unless either beat width 32 by over 2 percent, implausible on a curve
+#     this flat.
+
+per_method:
+  cascade:
+    hidden_dim: 128        # module1_proxy knee H128 (251,906 proxy params), still climbing, ceiling by fiat
+    m2_hidden_dim: 24      # module2_proxy knee at point_0 GNN width 24, flat ADE curve, locked 2026-06-27
+    m3_hidden_dim: 48      # module3_proxy: ADE flat across 24-64 so ADE-knee is 24, but inequality (M3's own objective) drops 4.8% from h24 to h48 then plateaus (h64 within 0.3%); locked at the inequality knee 48, param 276488, 2026-07-21 post M3-envelope
+  trajectron_pp:
+    hidden_dim: 96         # native knee (96,32) 220,642 params, strict at (96,32) 181,858 is flat past its (64,16) knee
+    latent_dim: 32
+  mtrajrec:
+    hidden_dim: 64         # strict knee H64 46,850 params, native at H64 48,842 sits in its noisy flat region
+  transformer_interp:
+    hidden_dim: 96         # knee H96 150,050 params, still climbing about 3.3 percent at H128
+
+common_budget_B:
+  value: 251906            # max over methods saturation param count, set by the cascade
+  cluster_lo: 28202        # min per-method saturation param count (mtrajrec_native)
+  cluster_hi: 251906       # max per-method saturation param count (cascade)
+  anchor_method: cascade   # cascade anchors B because it is genuinely capacity-hungry, climbing to the ceiling, not inefficient
+  threshold_pct: 2.0

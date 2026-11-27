@@ -1,0 +1,27 @@
+# Module 3 (stage 3) constraint-weight sweep grid + epsilon-constraint selection rule.
+# Consumed by scripts/sweep_m3_weights.py, which runs BETWEEN the Module 3 capacity
+# stage and the --skip-capacity sweep+train invocation.
+#
+# deviation_weight is the fixed anchor (only weight ratios matter, the overall scale
+# is absorbed by the learning rate), so the sweep is the 2D log grid
+# equality_grid x inequality_grid. Raw weight magnitudes across terms are
+# incommensurate (the equality residual lives at (v*dt)^2 scale with dt=0.04, the
+# deviation term in raw m^2), which is why selection targets ACHIEVED residual
+# levels against the ground-truth floor rather than weight values.
+deviation_weight: 1.0
+equality_grid: [0.1, 1.0, 10.0, 100.0]
+inequality_grid: [0.1, 1.0, 10.0, 100.0]
+# Short proxy trainings, mirroring the lr+batch sweep's proxy-budget approach.
+proxy_epochs: 10
+# Stage 3 forwards the full frozen M1+M2 cascade, so respect the stage-2 batch cap.
+batch_size: 32
+selection:
+  # A cell passes feasibility when its held-out val equality AND inequality
+  # residuals are <= feasibility_factor * the GT floor (computed on the val split's
+  # ground-truth 4D states). Winner = min val smoothed_ade_xy among passing cells.
+  feasibility_factor: 2.0
+  # Absolute floors guard the thresholds when the GT floor is effectively zero
+  # (the inequality floor in particular, since real trajectories rarely violate
+  # the speed/accel/yaw-rate bounds at all).
+  abs_floor_equality: 1.0e-6
+  abs_floor_inequality: 1.0e-6

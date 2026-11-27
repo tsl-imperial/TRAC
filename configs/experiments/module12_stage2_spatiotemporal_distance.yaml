@@ -1,0 +1,23 @@
+model_name: module12_stage2_dist
+stage: stage2
+seed: 7
+# Cap stage-2 GNN training batch so the GAT interaction graph fits a 24 GiB card.
+# The default 128 OOMs once Module 1 is frozen at H128 and context graphs are on,
+# because backward retains the B x T x N^2 x heads attention intermediates.
+batch_size: 32
+optimizer:
+  name: adam
+  lr: 0.001
+freeze:
+  - module1
+graph:
+  type: spatiotemporal_distance
+  distance_threshold_m: 10.0
+objective:
+  - ade_xy
+split: train
+inputs:
+  use_context: true
+# Sweep block inert until a dispatcher flips enabled to true for lr+batch sweep
+sweep:
+  enabled: false

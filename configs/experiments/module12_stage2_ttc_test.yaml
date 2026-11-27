@@ -1,0 +1,18 @@
+model_name: module12_stage2_ttc
+stage: stage2
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+freeze:
+- module1
+graph:
+  type: spatiotemporal_ttc
+  ttc_threshold: 2.0
+objective:
+- ade_xy
+split: test
+checkpoint_path: checkpoints/module12_stage2_ttc/checkpoint.pt
+splits_dir: artifacts/splits
+inputs:
+  use_context: true

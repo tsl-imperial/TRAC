@@ -1,0 +1,15 @@
+model_name: kalman
+stage: baseline
+seed: 7
+model:
+  Q_scale_vehicle: 0.01
+  R_endpoint: 1.0e-06
+  P_init_scale: 1.0
+objective:
+- ade_xy
+inputs:
+  use_context: false
+  use_lanelet_metadata: false
+split: val
+checkpoint_path: checkpoints/kalman/checkpoint.pt
+splits_dir: artifacts/splits

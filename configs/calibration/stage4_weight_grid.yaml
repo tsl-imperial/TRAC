@@ -1,0 +1,28 @@
+# Stage 4 (full_cascade_finetune) ADE-weight sweep grid + epsilon-constraint selection.
+# Consumed by scripts/sweep_stage4_weights.py, which runs AFTER stage 3 is fully
+# trained (module123_stage3 seeds locked) and BEFORE the module-4 dispatcher
+# (scripts/shell/run_stage4_multigpu.sh) trains the joint fine-tune seeds.
+#
+# Unlike the stage-3 grid, equality_weight and inequality_weight are NOT swept here:
+# per the 2026-07-22 decision they are inherited unchanged from the stage-3 lock (cell
+# 12) in configs/calibration/constraint_weights.yaml per_stage.stage4, so this file is
+# the single source for the ade_weight axis only. The driver reads eq/ineq from that
+# lock and pins them on every cell; only ade_weight varies, isolating its effect on the
+# stage-4 objective `total = ade_weight * final_ade_xy + 100 * equality + 0.1 * inequality`.
+ade_grid: [0.1, 1.0, 10.0, 100.0]
+# Short proxy trainings, mirroring the stage-3 weight sweep's proxy-budget approach.
+proxy_epochs: 10
+# Stage 4 forwards the full M1+M2+M3 cascade (all warm-started, all trainable), so
+# respect the same batch cap the stage-3 sweep uses at this capacity.
+batch_size: 32
+selection:
+  # A cell passes feasibility when its held-out val equality AND inequality residuals
+  # are <= feasibility_factor * the GT floor (computed on the val split's
+  # ground-truth 4D states, model-independent). Winner = min val final_ade_xy among
+  # passing cells, falling back to equality when final_ade_xy is unavailable.
+  feasibility_factor: 2.0
+  # Absolute floors guard the thresholds when the GT floor is effectively zero (the
+  # inequality floor in particular, since real trajectories rarely violate the
+  # speed/accel/yaw-rate bounds at all).
+  abs_floor_equality: 1.0e-6
+  abs_floor_inequality: 1.0e-6

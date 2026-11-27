@@ -1,0 +1,13 @@
+model_name: prior_only
+stage: baseline
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+- ade_xy
+split: test
+checkpoint_path: checkpoints/prior_only/checkpoint.pt
+splits_dir: artifacts/splits
+inputs:
+  use_context: false

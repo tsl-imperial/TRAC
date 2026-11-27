@@ -1,0 +1,13 @@
+model_name: residual_mlp
+stage: baseline
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+- ade_xy
+split: val
+checkpoint_path: artifacts/train/residual_mlp/seed_0/checkpoint.pt
+splits_dir: artifacts/splits
+inputs:
+  use_context: false

@@ -1,0 +1,14 @@
+model_name: transformer_interp
+stage: baseline
+seed: 0
+batch_size: 64
+eval_batch_size: 64
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+  - ade_xy
+inputs:
+  use_context: false
+  use_lanelet_metadata: false
+split: train

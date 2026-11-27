@@ -1,0 +1,12 @@
+model_name: mtrajrec_strict
+stage: baseline
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+  - ade_xy
+inputs:
+  use_context: false
+  use_lanelet_metadata: false
+split: train

@@ -1,0 +1,20 @@
+model_name: transformer_interp
+stage: baseline
+seed: 0
+batch_size: 64
+eval_batch_size: 64
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+- ade_xy
+inputs:
+  use_context: false
+  use_lanelet_metadata: false
+split: val
+checkpoint_path: artifacts/train/transformer_interp_satbudget/seed_0/checkpoint.pt
+splits_dir: artifacts/splits
+# Capacity: the checkpoint was trained at the locked saturation budget, which the
+# dispatcher injects at run time. Without this flag the eval surface builds the model
+# at DEFAULT width and the strict load_state_dict fails on a size mismatch.
+use_saturation_budget: true

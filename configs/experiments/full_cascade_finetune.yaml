@@ -1,0 +1,49 @@
+model_name: module123_stage3
+stage: stage4
+state_dim: 4
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.0005
+freeze: []
+k_boundary_exclusion: 2
+use_saturation_budget: true
+# Winner per configs/calibration/module2_graph_selection.yaml lock; the dispatcher still
+# injects this from the lock at run time and wins over this manual-run default.
+graph:
+  type: geometric_static
+# Manual single-run surface warm-starting all three prefixes from the promoted stage-3
+# checkpoint; the dispatcher overrides this per-seed with each seed's OWN stage-3 checkpoint
+# (artifacts/train/module123_stage3/seed_<n>/checkpoint.pt).
+init_modules:
+  module1: artifacts/train/module123_stage3/checkpoint.pt
+  module2: artifacts/train/module123_stage3/checkpoint.pt
+  module3: artifacts/train/module123_stage3/checkpoint.pt
+constraint_loss:
+  equality_weight: 1.0
+  inequality_weight: 1.0
+  # Placeholder. The locked value is injected by the dispatcher from
+  # configs/calibration/constraint_weights.yaml per_stage.stage4.ade_weight; a manual run
+  # left at 1.0 is NOT paper-grade.
+  ade_weight: 1.0
+  v_min: 0.0
+  v_max: 30.0
+  a_max: 5.0
+  omega_max: 0.7854
+  k_boundary_exclusion: 2
+auxiliary_seven_channel_supervision:
+  weight: 0.01
+  per_channel_weights:
+    vx: 1.0
+    vy: 1.0
+    ax: 1.0
+    ay: 1.0
+objective:
+  - ade_xy
+  - weighted_constraints
+split: train
+inputs:
+  use_context: true
+# Sweep block inert until a dispatcher flips enabled to true for lr+batch sweep
+sweep:
+  enabled: false

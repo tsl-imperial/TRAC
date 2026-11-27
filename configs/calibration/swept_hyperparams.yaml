@@ -1,0 +1,144 @@
+schema_version: 1
+data_fingerprint: 0c2b268669762c2a
+entries:
+  module1_stage1:
+    lr: 0.001
+    batch_size: 32
+    selected_val_ade: 3.245913836035398
+    feasible_batch:
+    - 32
+    - 64
+    - 128
+    - 256
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 856ec1b640a2aa541ecd54d0b044ff21519b4122e3e53b0e38fc6c2ee0661c00
+  residual_mlp:
+    lr: 0.003
+    batch_size: 32
+    selected_val_ade: 5.921464478615487
+    feasible_batch:
+    - 32
+    - 64
+    - 128
+    - 256
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 856ec1b640a2aa541ecd54d0b044ff21519b4122e3e53b0e38fc6c2ee0661c00
+  transformer_interp:
+    lr: 0.001
+    batch_size: 64
+    selected_val_ade: 3.7871777543834613
+    feasible_batch:
+    - 32
+    - 64
+    - 128
+    - 256
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 856ec1b640a2aa541ecd54d0b044ff21519b4122e3e53b0e38fc6c2ee0661c00
+  trajectron_pp_strict:
+    lr: 0.003
+    batch_size: 256
+    selected_val_ade: 4.53314287845905
+    feasible_batch:
+    - 32
+    - 64
+    - 128
+    - 256
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 856ec1b640a2aa541ecd54d0b044ff21519b4122e3e53b0e38fc6c2ee0661c00
+  trajectron_pp_native:
+    lr: 0.003
+    batch_size: 64
+    selected_val_ade: 3.9970624867607567
+    feasible_batch:
+    - 32
+    - 64
+    - 128
+    - 256
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 856ec1b640a2aa541ecd54d0b044ff21519b4122e3e53b0e38fc6c2ee0661c00
+  mtrajrec_strict:
+    lr: 0.001
+    batch_size: 32
+    selected_val_ade: 3.2047882705631823
+    feasible_batch:
+    - 32
+    - 64
+    - 128
+    - 256
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 856ec1b640a2aa541ecd54d0b044ff21519b4122e3e53b0e38fc6c2ee0661c00
+  mtrajrec_native:
+    lr: 0.001
+    batch_size: 32
+    selected_val_ade: 3.152859032744228
+    feasible_batch:
+    - 32
+    - 64
+    - 128
+    - 256
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 856ec1b640a2aa541ecd54d0b044ff21519b4122e3e53b0e38fc6c2ee0661c00
+  module12_stage2_geometric:
+    lr: 0.001
+    batch_size: 32
+    selected_val_ade: 2.8957565597968524
+    feasible_batch:
+    - 32
+    lr_grid:
+    - 0.0001
+    - 0.0003
+    - 0.001
+    - 0.003
+    proxy_epochs: 15
+    device: cuda
+    fingerprint_source: build_summary.json
+    data_fingerprint: 0c2b268669762c2a

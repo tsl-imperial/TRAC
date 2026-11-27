@@ -1,0 +1,13 @@
+model_name: minimum_jerk
+stage: baseline
+seed: 7
+model:
+  tracking_weight: 0.001
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+- ade_xy
+split: val
+inputs:
+  use_context: false

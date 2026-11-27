@@ -1,0 +1,144 @@
+# Capacity grid for the wide parameter-efficiency sweep.
+# Originally ~4-5 log-spaced points per method in the ~30-80k band; EXTENDED
+# 2026-06-08 with an upper tier topping at hidden_dim=128 because the first sweep
+# never plateaued (every method still improving >=3% at its old top). New points
+# are APPENDED at the end of each list so existing point_<i> indices are preserved
+# and the completed cells skip on re-run. See paper-revision/decision_log.md.
+# Do NOT include: residual_mlp, prior_only, minimum_jerk (exempt — minimal
+# control or deterministic). kalman is also exempt (deterministic, zero
+# trainable parameters). transformer_interp IS swept (learned, width axis).
+
+# Sweep-wide training defaults injected into NEWLY-emitted cell configs only.
+# _emit_cell_configs skips any cell that already has an eval.json, so completed
+# cells keep their original batch size and are never re-emitted. bs32 caps memory
+# for the H128 tier. CAVEAT: this means a method's capacity curve can MIX batch
+# sizes (old cells at their original batch, new cells at 32) — a documented
+# limitation that confounds the saturation knee; see decision_log.md / App. C.
+sweep_defaults:
+  batch_size: 32
+  eval_batch_size: 32
+
+mtrajrec_strict:
+  knob: hidden_dim
+  # H grid -> approx param counts: 24->7.0k, 32->12.2k, 48->26.7k, 64->46.9k, 96->104.1k, 128->183.8k
+  points:
+    - {hidden_dim: 24}
+    - {hidden_dim: 32}
+    - {hidden_dim: 48}
+    - {hidden_dim: 64}
+    - {hidden_dim: 96}
+    - {hidden_dim: 128}   # appended 2026-06-08 (H128 tier)
+
+mtrajrec_native:
+  knob: hidden_dim
+  # same H grid as strict (~+2k each); 128->187.7k
+  points:
+    - {hidden_dim: 24}
+    - {hidden_dim: 32}
+    - {hidden_dim: 48}
+    - {hidden_dim: 64}
+    - {hidden_dim: 96}
+    - {hidden_dim: 128}   # appended 2026-06-08 (H128 tier)
+
+trajectron_pp_strict:
+  knob: "(hidden_dim,latent_dim)"
+  # (H, L) grid -> approx param counts:
+  # (32,16)->23.3k, (32,32)->27.9k, (48,16)->47.2k, (48,32)->54.1k, (64,16)->79.2k
+  # appended L32 tier: (64,32)->88.5k, (96,32)->181.9k, (128,32)->308.0k
+  points:
+    - {hidden_dim: 32, latent_dim: 16}
+    - {hidden_dim: 32, latent_dim: 32}
+    - {hidden_dim: 48, latent_dim: 16}
+    - {hidden_dim: 48, latent_dim: 32}
+    - {hidden_dim: 64, latent_dim: 16}
+    - {hidden_dim: 64, latent_dim: 32}    # appended 2026-06-08 (L32 tier)
+    - {hidden_dim: 96, latent_dim: 32}    # appended 2026-06-08 (L32 tier)
+    - {hidden_dim: 128, latent_dim: 32}   # appended 2026-06-08 (L32 tier)
+
+trajectron_pp_native:
+  knob: "(hidden_dim,latent_dim)"
+  # same (H, L) grid (~+18k each from context encoder)
+  # appended L32 tier: (64,32)->106.2k, (96,32)->220.6k, (128,32)->376.1k
+  points:
+    - {hidden_dim: 32, latent_dim: 16}
+    - {hidden_dim: 32, latent_dim: 32}
+    - {hidden_dim: 48, latent_dim: 16}
+    - {hidden_dim: 48, latent_dim: 32}
+    - {hidden_dim: 64, latent_dim: 16}
+    - {hidden_dim: 64, latent_dim: 32}    # appended 2026-06-08 (L32 tier)
+    - {hidden_dim: 96, latent_dim: 32}    # appended 2026-06-08 (L32 tier)
+    - {hidden_dim: 128, latent_dim: 32}   # appended 2026-06-08 (L32 tier)
+
+module1_proxy:
+  knob: hidden_dim
+  # Module-1 proxy (cheap, single-stage sweep; full M123 at hidden=32 = 60.2k)
+  # 128->251.9k
+  points:
+    - {hidden_dim: 24}
+    - {hidden_dim: 32}
+    - {hidden_dim: 48}
+    - {hidden_dim: 64}
+    - {hidden_dim: 96}
+    - {hidden_dim: 128}   # appended 2026-06-08 (H128 tier)
+
+full_cascade_confirm:
+  knob: hidden_dim
+  # Confirmatory full-cascade run under IDENTICAL seeds as the proxy sweep.
+  # Uses the same hidden_dim grid as module1_proxy (kept aligned; NOT in --all-swept).
+  points:
+    - {hidden_dim: 24}
+    - {hidden_dim: 32}
+    - {hidden_dim: 48}
+    - {hidden_dim: 64}
+    - {hidden_dim: 96}
+    - {hidden_dim: 128}   # appended 2026-06-08 (mirror module1_proxy)
+
+transformer_interp:
+  knob: hidden_dim
+  # n_heads=4, n_attn_layers=2 fixed. Every point divisible by n_heads=4.
+  # param counts: 24->9.9k, 32->17.3k, 48->38.2k, 64->67.3k, 96->150.1k, 128->265.6k
+  points:
+    - {hidden_dim: 24}
+    - {hidden_dim: 32}
+    - {hidden_dim: 48}
+    - {hidden_dim: 64}
+    - {hidden_dim: 96}    # appended 2026-06-08 (H128 tier)
+    - {hidden_dim: 128}   # appended 2026-06-08 (H128 tier)
+
+# Staged per-module proxies (deliverable C). NOT in --all-swept because they require a
+# trained, frozen upstream and are invoked explicitly via --method module2_proxy or
+# --method module3_proxy. Each point carries the locked upstream width(s), the swept
+# knob, and a TOP-LEVEL init_modules pointer warm-starting the trained upstream(s).
+# INFRASTRUCTURE PLACEHOLDERS. The widths below and the upstream checkpoint paths are
+# representative only and will be finalised when the upstream M1 and M2 budgets lock and
+# the real training runs produce the canonical artifact checkpoints (next session).
+module2_proxy:
+  knob: m2_hidden_dim
+  # M2 (the GNN) swept on a trained, frozen M1. hidden_dim (M1) is pinned to the LOCKED M1
+  # width 128 (the H128 resweep budget), NOT 32, so the init_modules warm-start of the
+  # 128-width M1 checkpoint passes the strict shape check rather than raising. m2_hidden_dim
+  # is the swept axis, capped at 64 which is HALF the 128 cap of the baseline+M1 sweep.
+  # Param counts at M1 hidden 128 (M1 dominates the total): m2 24->262.1k, 32->269.9k,
+  # 48->291.9k, 64->322.7k. The module2 dispatcher renders a derived grid that overrides the
+  # graph block (graph type comes from the GNN-selection lock) and the init_modules M2-less
+  # M1 pointer, so these are representative build-time placeholders.
+  points:
+    - {hidden_dim: 128, m2_hidden_dim: 24, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt}}
+    - {hidden_dim: 128, m2_hidden_dim: 32, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt}}
+    - {hidden_dim: 128, m2_hidden_dim: 48, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt}}
+    - {hidden_dim: 128, m2_hidden_dim: 64, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt}}
+
+module3_proxy:
+  knob: m3_hidden_dim
+  # M3 swept on a trained, frozen M1 plus M2. hidden_dim (M1) is pinned to the LOCKED 128 and
+  # m2_hidden_dim (M2) to a representative locked-M2 placeholder 48, so both warm-started
+  # upstreams match their checkpoint widths under the strict shape check. m3_hidden_dim is the
+  # swept axis, capped at 64 (half the 128 cap). Param counts at M1 hidden 128 and M2 hidden
+  # 48 (the upstreams dominate): m3 24->295.7k, 32->298.4k, 48->306.3k, 64->317.2k. The
+  # module3 dispatcher overrides m2_hidden_dim with the real locked M2 width and the graph
+  # block with the GNN-selection winner, so these are build-time placeholders.
+  points:
+    - {hidden_dim: 128, m2_hidden_dim: 48, m3_hidden_dim: 24, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt, module2: artifacts/train/module12_stage2_spatiotemporal_distance/checkpoint.pt}}
+    - {hidden_dim: 128, m2_hidden_dim: 48, m3_hidden_dim: 32, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt, module2: artifacts/train/module12_stage2_spatiotemporal_distance/checkpoint.pt}}
+    - {hidden_dim: 128, m2_hidden_dim: 48, m3_hidden_dim: 48, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt, module2: artifacts/train/module12_stage2_spatiotemporal_distance/checkpoint.pt}}
+    - {hidden_dim: 128, m2_hidden_dim: 48, m3_hidden_dim: 64, graph: {type: spatiotemporal_distance}, init_modules: {module1: artifacts/train/module1_stage1/checkpoint.pt, module2: artifacts/train/module12_stage2_spatiotemporal_distance/checkpoint.pt}}

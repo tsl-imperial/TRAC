@@ -1,0 +1,54 @@
+# Locked stage-3 constraint-loss weights, selected by the Module 3 weight sweep.
+#
+# Produced-by / lock flow (mirrors saturation_budgets.yaml):
+#   1. bash scripts/shell/run_module3_multigpu.sh            -> capacity stage, lock m3_hidden_dim
+#   2. python scripts/sweep_m3_weights.py --gpus 0,1         -> writes artifacts/calibration/m3_weight_sweep.json
+#      Review the report (GT floor, thresholds, per-cell val residuals, recommended
+#      winner) and fill the three keys below from the chosen cell.
+#   3. bash scripts/shell/run_module3_multigpu.sh --skip-capacity
+#
+# The Module 3 dispatcher REFUSES to sweep lr+batch or train while any key is null,
+# so stage 3 can never silently train at the un-swept 1/1/1 defaults. Do not
+# hand-tune these values outside the sweep + review flow.
+# LOCKED 2026-07-21 from artifacts/calibration/m3_weight_sweep.json (post M3-envelope,
+# m3_hidden_dim=48). Winner cell 12 of the 4x4 equality/inequality grid: the feasible
+# cell (val eq/ineq within 2x the val GT floor) with the lowest val smoothed_ade_xy.
+# Feasible set was {4, 12, 13}; equality was the binding gate (2x floor = 0.0508, only
+# high-w_eq cells pass). Cell 12 drives equality to 0.0231 (below the 0.0254 GT floor
+# itself) at 0.91x floor, keeps deviation low (4.69, stays near the M2 reference), and
+# leaves inequality high (26.0, 1.78x) for the CasADi projection to clean up. Qualitative
+# val check (artifacts/calibration/viz/) confirmed cell 12 recovers GT-derived speed while
+# cell 13 undershoots it by 2-4 m/s; cell 4 is a near-equivalent fallback but loses on
+# equality (1.40x). Positions are weight-invariant (ADE ~2.889 across the whole grid) by
+# the boundary envelope, so selection turned on the constraint geometry, not accuracy.
+#
+# LOCKED 2026-07-22: stage-4 equality/inequality are INHERITED unchanged from the
+# stage-3 lock above (cell 12), fixed by the 2026-07-22 decision. The joint fine-tune
+# keeps the same constraint geometry as the frozen-upstream stage-3 regularizer, so
+# only ade_weight (the new stage-4 data-anchor term that replaces the retired
+# deviation term post-envelope) needs its own sweep. ade_weight is set by
+# scripts/sweep_stage4_weights.py, which fans configs/calibration/stage4_weight_grid.yaml's
+# ade_grid across GPUs as train.py --weight-cell proxy runs (each cell warm-started
+# from the promoted stage-3 checkpoint at all three module prefixes, eq/ineq pinned to
+# the values below) -> artifacts/calibration/stage4_weight_sweep.json. Review the
+# report (GT floor, thresholds, per-cell val final_ade_xy, recommended winner) and
+# fill ade_weight below. The Module 4 (full_cascade_finetune) dispatcher REFUSES to
+# sweep lr+batch or train while ade_weight is null.
+#
+# LOCKED 2026-07-23 from artifacts/calibration/stage4_weight_sweep.json. Winner cell 3
+# of the 1x4 ade_grid [0.1, 1, 10, 100]: ALL four cells were feasible (val eq/ineq
+# within 2x the val GT floor; eq threshold 0.0508, ineq threshold 29.17), so selection
+# fell to the lowest val final_ade_xy. The curve is monotone in w_ade — ADE 4.47 ->
+# 3.11 -> 2.84 -> 2.79 as constraints degrade (eq 0.0029 -> 0.0243, ineq 0.89 -> 3.16)
+# — and flattens at the top (10 -> 100 bought only 0.05 m), so 100 is a sound stopping
+# point, not a truncated optimum; equality retains ~2x margin to its threshold.
+schema_version: 1
+per_stage:
+  stage3:
+    equality_weight: 100.0
+    inequality_weight: 0.1
+    deviation_weight: 1.0
+  stage4:
+    equality_weight: 100.0    # inherited from stage-3 lock (cell 12), fixed by decision 2026-07-22
+    inequality_weight: 0.1    # inherited from stage-3 lock (cell 12), fixed by decision 2026-07-22
+    ade_weight: 100.0         # LOCKED 2026-07-23, sweep winner cell 3 (see block above)

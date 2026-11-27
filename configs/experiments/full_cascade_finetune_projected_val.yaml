@@ -1,0 +1,39 @@
+model_name: full_cascade_finetune_projected
+stage: stage4_projected
+state_dim: 4
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.0005
+freeze: []
+k_boundary_exclusion: 2
+use_saturation_budget: true
+# Winner per configs/calibration/module2_graph_selection.yaml lock; the dispatcher still
+# injects this from the lock at run time and wins over this manual-run default.
+graph:
+  type: geometric_static
+constraint_loss:
+  equality_weight: 1.0
+  inequality_weight: 1.0
+  v_min: 0.0
+  v_max: 30.0
+  a_max: 5.0
+  omega_max: 0.7854
+  k_boundary_exclusion: 2
+auxiliary_seven_channel_supervision:
+  weight: 0.01
+  per_channel_weights:
+    vx: 1.0
+    vy: 1.0
+    ax: 1.0
+    ay: 1.0
+projection:
+  enabled: true
+objective:
+- ade_xy
+- weighted_constraints
+split: val
+checkpoint_path: artifacts/train/full_cascade_finetune/checkpoint.pt
+splits_dir: artifacts/splits
+inputs:
+  use_context: true

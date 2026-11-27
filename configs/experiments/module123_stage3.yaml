@@ -1,0 +1,29 @@
+model_name: module123_stage3
+stage: stage3
+state_dim: 4
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+freeze:
+  - module1
+  - module2
+k_boundary_exclusion: 2
+constraint_loss:
+  equality_weight: 1.0
+  inequality_weight: 1.0
+  v_min: 0.0
+  v_max: 30.0
+  a_max: 5.0
+  omega_max: 0.7854
+  k_boundary_exclusion: 2
+objective:
+  - equality_constraint
+  - inequality_constraint
+  - deviation_input
+split: train
+inputs:
+  use_context: true
+# Sweep block inert until a dispatcher flips enabled to true for lr+batch sweep
+sweep:
+  enabled: false

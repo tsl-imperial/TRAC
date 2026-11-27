@@ -1,0 +1,11 @@
+model_name: residual_mlp
+stage: baseline
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+  - ade_xy
+split: train
+inputs:
+  use_context: false

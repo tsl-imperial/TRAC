@@ -1,0 +1,13 @@
+model_name: mtrajrec_native
+stage: baseline
+seed: 7
+batch_size: 32  # native mode OOMs at 64 on 24 GiB (attention materializes [B, src_len, H]); halved again
+optimizer:
+  name: adam
+  lr: 0.001
+objective:
+  - ade_xy
+inputs:
+  use_context: true
+  use_lanelet_metadata: true
+split: train

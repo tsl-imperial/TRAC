@@ -1,0 +1,37 @@
+# Paper figure style (colours: Okabe-Ito, colour-blind safe)
+colors:
+  # Okabe-Ito colour-blind-safe palette (plus neutral grey). The method -> label/colour/
+  # linestyle mapping for the paper figures lives in
+  # src/trac/visualization/paper_style.py, which reads these keys.
+  prior_only: "#56B4E9"      # sky blue        Route prior
+  minimum_jerk: "#999999"    # grey            Minimum jerk
+  residual_mlp: "#F0E442"    # yellow          Residual-MLP (not in paper figures)
+  trajectron_pp: "#0072B2"   # blue            CVAE
+  mtrajrec: "#E69F00"        # orange          GRU + Attn
+  module123: "#CC79A7"       # reddish purple  TRAC w/o projection
+  unreg: "#009E73"           # bluish green    TRAC w/o control effort
+  projected: "#D55E00"       # vermillion      TRAC
+  ground_truth: "#000000"    # black           Ground truth
+  conflict: "#D55E00"
+  non_conflict: "#0072B2"
+
+font:
+  family: "DejaVu Sans"
+  size_title: 10
+  size_label: 9
+  size_tick: 8
+  size_legend: 8
+
+figure:
+  dpi: 300
+  width_col1_in: 3.5
+  width_col2_in: 7.0
+  height_in: 2.8
+
+markers:
+  size: 4
+  linewidth: 1.5
+
+error_bars:
+  capsize: 3
+  elinewidth: 1.0

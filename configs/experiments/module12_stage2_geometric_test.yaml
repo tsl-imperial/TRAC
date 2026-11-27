@@ -1,0 +1,21 @@
+model_name: module12_stage2_geometric
+stage: stage2
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+freeze:
+- module1
+graph:
+  type: geometric_static
+objective:
+- ade_xy
+split: test
+checkpoint_path: artifacts/train/module12_stage2_geometric/checkpoint.pt
+splits_dir: artifacts/splits
+inputs:
+  use_context: true
+# Capacity: the checkpoint was trained at the locked saturation budget, which the
+# dispatcher injects at run time. Without this flag the eval surface builds the model
+# at DEFAULT width and the strict load_state_dict fails on a size mismatch.
+use_saturation_budget: true

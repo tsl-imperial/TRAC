@@ -1,0 +1,18 @@
+model_name: module1_stage1
+stage: stage1
+seed: 7
+optimizer:
+  name: adam
+  lr: 0.001
+freeze: []
+objective:
+- ade_xy
+split: val
+checkpoint_path: artifacts/train/module1_stage1/checkpoint.pt
+splits_dir: artifacts/splits
+inputs:
+  use_context: false
+# Capacity: the checkpoint was trained at the locked saturation budget, which the
+# dispatcher injects at run time. Without this flag the eval surface builds the model
+# at DEFAULT width and the strict load_state_dict fails on a size mismatch.
+use_saturation_budget: true
